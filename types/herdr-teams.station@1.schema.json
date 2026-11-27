@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitch.dev/types/herdr-teams.station@1.schema.json",
+  "title": "herdr-teams.station@1 (decision, safety grant): add a station: bound args",
+  "description": "Vendor-pending: herdr-teams owns and builds this kind. Add a station (a non-agent terminal: dev server, test watcher, REPL) running a fixed command. A safety kind: it grants a team a running command. Preview rows: Team, Station, Command, Folder, Channel.",
+  "type": "object",
+  "required": [
+    "team",
+    "name",
+    "command",
+    "cwd",
+    "rule42"
+  ],
+  "properties": {
+    "team": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "command": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "description": "argv, no shell"
+    },
+    "cwd": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "channel": {
+      "enum": [
+        "read",
+        "exec",
+        "send"
+      ]
+    },
+    "prompt": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "rule42": {
+      "$ref": "hitch.defs.schema.json#/$defs/hash",
+      "description": "herdr's rule-42 request hash, taken as the bind; the herdr runner re-verifies it"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitch.dev/types/herdr-teams.forged@1.schema.json",
+  "title": "herdr-teams.forged@1 (item): data",
+  "description": "Vendor-pending item kind (information, not consent). herdr's forged-sender alert: a message claimed to come from one member, but the stamped sender was someone else. It shows both. Offers dismiss; acting on it (a layoff or a revoke) is a decision.",
+  "type": "object",
+  "required": [
+    "claimed",
+    "actual",
+    "at"
+  ],
+  "properties": {
+    "claimed": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "who the message said it was from (untrusted)"
+    },
+    "actual": {
+      "$ref": "hitch.defs.schema.json#/$defs/principal",
+      "description": "who the node or hub stamped as the sender"
+    },
+    "channel": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "at": {
+      "$ref": "hitch.defs.schema.json#/$defs/time"
+    }
+  },
+  "additionalProperties": false
+}

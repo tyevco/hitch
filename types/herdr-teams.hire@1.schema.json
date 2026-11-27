@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitch.dev/types/herdr-teams.hire@1.schema.json",
+  "title": "herdr-teams.hire@1 (decision, safety grant): bound args",
+  "description": "Vendor-pending: herdr-teams owns and builds this kind. Hire one seat or a team from a template. A safety kind: no Hitch grant answers it. A herdr-held approver grant approves inside herdr (the authoritative vendor client), and Hitch records that as resolved-elsewhere plus a herdr-teams.approved@1 item naming the grant. Preview rows: Team, Name, Role, Folder, Task, Worker.",
+  "type": "object",
+  "required": [
+    "team",
+    "rule42"
+  ],
+  "properties": {
+    "team": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "role": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "folder": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "template": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "task": {
+      "$ref": "hitch.defs.schema.json#/$defs/ref"
+    },
+    "worker": {
+      "type": "boolean"
+    },
+    "worktree": {
+      "type": "boolean"
+    },
+    "rule42": {
+      "$ref": "hitch.defs.schema.json#/$defs/hash",
+      "description": "herdr's rule-42 request hash, taken as the bind; the herdr runner re-verifies it"
+    }
+  },
+  "additionalProperties": false
+}

@@ -62,7 +62,7 @@ export function createNode({ store = createStore(), clock = { now: () => Date.no
   function audit(id, entry) { (store.audit.get(id) ?? store.audit.set(id, []).get(id)).push({ at: iso(now()), ...entry }); }
 
   function requestDecision({ kind, args = {}, title = kind, summary = '', preview, options, requester = 'mod:toy',
-    expires = null, onExpire = 'withdraw', defaultable, remoteApprove = false, inherit, followOf, reachesOut = false }) {
+    expires = null, onExpire = 'withdraw', defaultable, remoteApprove = false, inherit, followOf, reachesOut = false, vendor }) {
     const cat = catalogue.types[kind];
     if (cat?.floor === 'inherit' && !inherit) throw new Refusal('invalid', { message: `${kind} inherits its floor and safety from another decision` });
     if (!cat?.decision && !V.has(kind) && !declaredKinds.includes(kind)) throw new Refusal('unknown_type');
@@ -92,10 +92,11 @@ export function createNode({ store = createStore(), clock = { now: () => Date.no
     const d = { spec: SPEC, id, kind, rev: 1, state: 'open', owner: kind.split('.')[0], requester: { principal: requester },
       title, summary, effect: `${kind} with ${Object.keys(args).length} bound argument(s)`,
       preview: preview ?? Object.entries(args).slice(0, 10).map(([k, v]) => ({ label: k, value: JSON.stringify(v).slice(0, 200) })),
-      bind: { alg: 'sha256/v1', hash: hashOf({ kind, args }) }, safety, audience: 'person', options, remoteApprove,
+      bind: { alg: 'sha256/v1', hash: hashOf(bugs.vendorInBind && vendor ? { kind, args, vendor } : { kind, args }) }, safety, audience: 'person', options, remoteApprove,
       urgency: 'normal', expires, onExpire, created: t, updated: t };
     if (defaultable) d.defaultable = defaultable;
     if (followOf) d.followUpOf = followOf;
+    if (vendor) d.vendor = vendor; // display only: never part of the bind, never identity
     store.decisions.set(id, { d, args });
     audit(id, { event: 'requested', by: requester });
     changed('decisions', id, 1, 'create', 'open');

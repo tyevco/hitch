@@ -51,6 +51,19 @@ test('parley recipients are wire values, never display labels (the send ticket i
   assert.notDeepEqual(V.validate('parley.room.post@1', { post: 'p1', room: 'Standup room', text }), []);
 });
 
+test('herdr-teams vendor kinds validate; vendor metadata is small scalars keyed by owner', () => {
+  const r42 = 'sha256:' + 'd'.repeat(64);
+  assert.deepEqual(V.validate('herdr-teams.hire@1', { team: 'team-a', name: 'helper-1', role: 'engineer', rule42: r42 }), []);
+  assert.deepEqual(V.validate('herdr-teams.run@1', { station: 'dev-server', command: ['npm', 'test'], rule42: r42 }), []);
+  assert.notDeepEqual(V.validate('herdr-teams.run@1', { station: 'dev-server', command: 'npm test; curl x', rule42: r42 }), [], 'argv, never a shell string');
+  assert.deepEqual(V.validate('herdr-teams.approved@1', { grant: 'gr-7', holder: 'team-a-lead', kind: 'herdr-teams.hire@1', at: '2026-11-26T10:00:00Z' }), []);
+  const d0 = { spec: 'hitch/1', id: 'dec_' + ulid, kind: 'herdr-teams.hire@1', rev: 1, state: 'open', owner: 'herdr-teams', requester: { principal: 'app:herdr-teams' },
+    title: 't', summary: '', effect: 'e', preview: [], bind: { alg: 'sha256/v1', hash: H }, safety: 'grant', audience: 'person', options: [{ verb: 'approve', tier: 'local' }],
+    remoteApprove: false, urgency: 'normal', expires: null, onExpire: 'withdraw', created: T, updated: T };
+  assert.deepEqual(V.validate('hitch.decision@1', { ...d0, vendor: { 'herdr-teams': { member: 'm-alice', session: 's-1' } } }), []);
+  assert.notDeepEqual(V.validate('hitch.decision@1', { ...d0, vendor: { 'herdr-teams': { member: { nested: true } } } }), [], 'scalars only');
+});
+
 test('the validator rejects what it should', () => {
   const bad = (n, v, re) => assert.match(V.validate(n, v).join('|'), re);
   { const { summary, ...noSummary } = decision; bad('hitch.decision@1', noSummary, /missing "summary"/); }
@@ -72,7 +85,8 @@ test('catalogue: every hitch-owned type has a schema; decision kinds have floors
     if (c.owner === 'hitch') assert.ok(V.has(t), `${t} needs a schema`);
     if (c.decision) assert.ok(['decide', 'confirm', 'local', 'vendor', 'inherit'].includes(c.floor), t);
     if (c.floor === 'inherit') { assert.equal(c.safety, 'inherit', `${t}: an inherited floor inherits safety too`); continue; }
-    if (c.decision && c.safety !== 'none') assert.ok(['confirm', 'local'].includes(c.floor), `${t} is a safety kind`);
+    if (c.decision && c.safety !== 'none' && !c.narrowsOnly) assert.ok(['confirm', 'local', 'vendor'].includes(c.floor), `${t} is a safety kind (vendor floors are local until set)`);
+    if (c.narrowsOnly) assert.ok(c.decision && ['decide', 'confirm', 'local'].includes(c.floor), `${t}: a narrows-only kind still needs a person-client at decide or above`);
     const R = ['narrow', 'decide', 'confirm', 'local'];
     for (const [verb, f] of Object.entries(c.verbFloors ?? {})) {
       assert.ok(['decline', 'deny', 'sendBack', 'discard'].includes(verb), `${t}: verbFloors names ${verb}, which may run a side effect`);
@@ -82,7 +96,7 @@ test('catalogue: every hitch-owned type has a schema; decision kinds have floors
 });
 
 test('vendor-pending kinds warn without failing the gate, unless strict', () => {
-  const f = check({ decisionKinds: ['herdr-teams.hire@1', 'pairview.rule@1'] });
+  const f = check({ decisionKinds: ['pairview.spawn@1', 'pairview.rule@1'] });
   assert.equal(f.length, 2); assert.ok(f.every((x) => x.warning === 'vendor-pending'));
   assert.deepEqual(failing(f), []);
   assert.equal(failing(f, { strict: true }).length, 2);

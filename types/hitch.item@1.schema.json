@@ -103,6 +103,9 @@
         "additionalProperties": false
       },
       "description": "Item verbs a client may offer as buttons. Narrow: any paired client, no presence. 'Later' is client-local and never reaches the node."
+    },
+    "vendor": {
+      "$ref": "hitch.defs.schema.json#/$defs/vendorMeta"
     }
   },
   "description": "Attention that is not consent: a failed job, red CI, a to-do, a review asked of you. It may offer item verbs (done, dismiss, snooze), which change only the item's own state and never run anything as the person. Anything that sends, merges, deploys, signs in or grants is a decision instead."

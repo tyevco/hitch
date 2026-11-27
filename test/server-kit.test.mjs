@@ -34,6 +34,7 @@ const PLANTED = {
   snoozeForever: ['item-verbs-never-delete'],
   hideHandledItems: ['item-verbs-never-delete'],
   leakSecret: ['person-op-secret-stays-out'],
+  vendorInBind: ['vendor-meta-never-authorises'],
   sasNoNodeKey: ['pairing-sas', 'pairing-impostor'],
 };
 for (const [bug, ids] of Object.entries(PLANTED)) {

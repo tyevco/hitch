@@ -214,6 +214,20 @@ export const CHECKS = [
       assert.equal(r.body.outcome, 'sent-back');
       assert.equal(await adapter.executorCalls(id), 0, 'a send-back never runs the executor');
     } },
+  { id: 'vendor-meta-never-authorises', profile: 'decisions', title: 'vendor metadata is passed through for display, is not part of the bind, and grants nothing',
+    async run({ adapter, as }) {
+      const vendor = { 'herdr-teams': { member: 'm-alice', session: 's-team-a-1' } };
+      const a = await adapter.requestDecision({ ...plain, vendor });
+      const b = await adapter.requestDecision({ ...plain, vendor: { 'herdr-teams': { member: 'm-bob', session: 's-team-a-2' } } });
+      const c = await adapter.requestDecision(plain);
+      const [da, db, dc] = await Promise.all([a, b, c].map(async (id) => (await as('clientDecide').decision(id)).body));
+      ok('hitch.decision@1', da);
+      assert.deepEqual(da.vendor, vendor, 'passed through for display');
+      assert.equal(da.bind.hash, dc.bind.hash, 'vendor metadata is not part of the bind');
+      assert.equal(db.bind.hash, dc.bind.hash);
+      assert.match(da.requester.principal, /^mod:/, 'who asked is the stamped requester, not the metadata');
+      refused(await as('session').answer(a, 'approve', { decision: da }), 'not_a_client', 'naming a member in vendor metadata grants nothing:');
+    } },
   { id: 'step-up', profile: 'decisions', title: 'confirm without a presence proof gives step_up_required; with one it is accepted',
     async run({ adapter, as }) {
       const id = await adapter.requestDecision(send);

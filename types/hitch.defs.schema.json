@@ -392,6 +392,22 @@
         }
       },
       "additionalProperties": false
+    },
+    "vendorMeta": {
+      "type": "object",
+      "maxProperties": 4,
+      "description": "Vendor metadata for display only, keyed by owner (e.g. {\"herdr-teams\": {session, member}}). Set by the requester and passed through by the node. NEVER authorises: identity and authority come only from the node-stamped `from` / `requester` and the credential.",
+      "additionalProperties": {
+        "type": "object",
+        "maxProperties": 16,
+        "additionalProperties": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        }
+      }
     }
   }
 }

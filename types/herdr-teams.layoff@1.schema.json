@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitch.dev/types/herdr-teams.layoff@1.schema.json",
+  "title": "herdr-teams.layoff@1 (decision): bound args",
+  "description": "Vendor-pending: herdr-teams owns and builds this kind. Lay off one member; its notes and session are kept. Preview rows: Member, Team, Reason.",
+  "type": "object",
+  "required": [
+    "member",
+    "rule42"
+  ],
+  "properties": {
+    "member": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "team": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "rule42": {
+      "$ref": "hitch.defs.schema.json#/$defs/hash",
+      "description": "herdr's rule-42 request hash, taken as the bind; the herdr runner re-verifies it"
+    }
+  },
+  "additionalProperties": false
+}

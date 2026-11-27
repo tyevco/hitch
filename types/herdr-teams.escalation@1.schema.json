@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitch.dev/types/herdr-teams.escalation@1.schema.json",
+  "title": "herdr-teams.escalation@1 (decision): bound args",
+  "description": "Vendor-pending: herdr-teams owns and builds this kind. A blocked member's question passed up its chain. While it climbs, audience is {member} (a lead); at the top it becomes person. Preview rows: About, Question, Tried, Chain.",
+  "type": "object",
+  "required": [
+    "about",
+    "question"
+  ],
+  "properties": {
+    "about": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "question": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "task": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "chain": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+      }
+    },
+    "rule42": {
+      "$ref": "hitch.defs.schema.json#/$defs/hash",
+      "description": "herdr's rule-42 request hash, taken as the bind; the herdr runner re-verifies it"
+    }
+  },
+  "additionalProperties": false
+}

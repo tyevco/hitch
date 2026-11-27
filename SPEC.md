@@ -128,7 +128,7 @@ flowchart TD
 | `queue.question@1` / `queue.permission@1` / `queue.plan@1` | queue | choices; permit-once or deny only | confirm (deny is narrow) |
 | `wins.confirm@1`; feeds `wins.weekly@1`, `wins.report@1` | wins | `wins.stage` dropped: v2 moved staging into report (`REPORT_MOVED`) | decide |
 | `message.received/answered/delivery@1`, `work.*@1`, `todo.*@1` | generic | from contract.mjs GENERIC_TOPICS; `delivery.state` is queued\|sent\|seen\|acked\|held\|failed\|expired\|disputed | — |
-| `herdr-teams.hire/layoff/leave/return/station/run/escalation@1` | herdr-teams | preview rows plus rule-42 hashes as the bind | vendor-declared, see Auth |
+| `herdr-teams.hire/layoff/leave/return/station/run/escalation/revoke@1`; items `herdr-teams.blocked@1`, `herdr-teams.approved@1`, `herdr-teams.forged@1` | herdr-teams | preview rows plus rule-42 hashes as the bind. hire, station (add), run and revoke are safety kinds; revoke only narrows, so its floor is decide; approved names the herdr-held grant that auto-approved; forged is a forged-sender alert | vendor-declared (local until set; revoke decide), vendor-pending |
 | `pairview.spawn@1`, `pairview.rule@1` | pairview | optional | vendor-declared |
 
 **Retired types:** `<mod>.signal@1` as a way to prompt (ledger rows stay as audit), the sweep and standup topics, and `/hookwait` waits (they become `queue.*`).
@@ -174,7 +174,7 @@ flowchart TD
 
 **Expiry.** Optional, declared per kind. It resolves only to `expired` or `withdrawn`. **Safety kinds may not declare a default.** `hitch.question@1` may set `defaultable` (pairview `ask_default`), recorded as `fallback`. The node refuses that for safety kinds.
 
-**Grants.** A grant is created only by a `local` decision with presence. **It may never cover the safety kinds** (send, merge, deploy, signin, grant). Safety is per decision, so a `parley.send@1` that reaches out is a send even where a grant covers that kind for sessions on this machine. Every use is appended as `answered{by:{grant}}` and `grant.used@1`, with per-hour and per-day caps. Herdr approver grants (a lead's `team_approve`) are **grant principals** that may answer `herdr-teams.hire@1` within scope.
+**Grants.** A grant is created only by a `local` decision with presence. **It may never cover the safety kinds** (send, merge, deploy, signin, grant). Safety is per decision, so a `parley.send@1` that reaches out is a send even where a grant covers that kind for sessions on this machine. Every use is appended as `answered{by:{grant}}` and `grant.used@1`, with per-hour and per-day caps. Herdr approver grants (a lead's `team_approve`) are **herdr-held**: they approve inside herdr, the authoritative vendor client. Hitch records each use as `resolved-elsewhere{where:"herdr"}` plus a `herdr-teams.approved@1` item that names the grant, so every use of delegated power stays visible. A Hitch grant never answers `herdr-teams.hire@1`, which is a safety kind.
 
 **Audit.** Decision and action subjects are **never compacted or trimmed**. Each answer records cid, transport, tier, presence-assertion id and hashes. Revoking a client keeps its history. Bodies go by ref, so text can be erased and leaves a tombstone. `GET /hitch/v1/decisions/:id/audit`.
 
@@ -274,7 +274,7 @@ flowchart TD
 
 **Closed refusal codes:** `not_a_client, tier, scope, step_up_required, stale, already, gone, withdrawn, expired, replay, revoked, gap, unknown_type, privacy, rate, suite, unauthenticated, invalid`. Each has a fixed HTTP status in [`codes.json`](codes.json).
 
-**The kit is built** (P0): [`types/`](types), [`codes.json`](codes.json), [`catalogue.json`](catalogue.json) and [`conformance/`](conformance/README.md): `hitch-check` (server, 60 checks over core, decisions, pairing, feeds, messaging, tasks and person), `hitch-client-check` with `hitch-mock` (client, 12 checks) and `hitch-catalog-check` (the `sdk:check` gate; vendor kinds marked `vendorPending` in the catalogue warn without failing it, and `--strict` fails on them too; `--audit` checks the whole catalogue, where `declaredOnly` kinds (declared, not emitted yet) warn). The kit tests itself against an in-repo toy node and naive client, each with planted bugs that must turn their checks red. A Python stdlib client kit for pairview (`conformance/python/`) runs the same client checks over the hmac suite.
+**The kit is built** (P0): [`types/`](types), [`codes.json`](codes.json), [`catalogue.json`](catalogue.json) and [`conformance/`](conformance/README.md): `hitch-check` (server, 61 checks over core, decisions, pairing, feeds, messaging, tasks and person), `hitch-client-check` with `hitch-mock` (client, 12 checks) and `hitch-catalog-check` (the `sdk:check` gate; vendor kinds marked `vendorPending` in the catalogue warn without failing it, and `--strict` fails on them too; `--audit` checks the whole catalogue, where `declaredOnly` kinds (declared, not emitted yet) warn). The kit tests itself against an in-repo toy node and naive client, each with planted bugs that must turn their checks red. A Python stdlib client kit for pairview (`conformance/python/`) runs the same client checks over the hmac suite.
 
 **Profiles:** `core` (required: discovery, hello, lists, events, pair), `decisions`, `feeds`, `messaging`, `tasks`, `person`, `push`, `relay`, `federation`. `/.well-known` may claim only the profiles that passed.
 
@@ -335,6 +335,8 @@ Pinned 2026-11-23 with the reference client. The kit's [`conformance/lib/wire.mj
 - **`for`.** It names an open decision of a kind the op `closes` (a session's `kernel.connector.signin@1`), which resolves as applied by that client.
 - **Policy.** `policy.set` may not create what a grant cannot (no safety kinds, no send that leaves the machine).
 - **Testing.** `test.echo` exists only under a conformance adapter.
+
+**Vendor metadata never authorises.** A decision or item may carry `vendor: {<owner>: {…}}` (for example `{"herdr-teams": {session, member}}`), small display data the requester sets and the node passes through. Clients may show or count it. It is never identity: who asked is the node-stamped `requester` and `from`, and what may happen is decided only by the credential, the tier and the bind. It is not part of the bind.
 
 **Privacy redaction.** A client whose privacy class is below an event's sees that event with `data: {withheld: true}`, re-signed by the node. A message it lists has no `text` and carries `withheld: true`. A feed above its class gives `privacy`.
 

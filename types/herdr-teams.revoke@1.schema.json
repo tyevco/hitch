@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitch.dev/types/herdr-teams.revoke@1.schema.json",
+  "title": "herdr-teams.revoke@1 (decision, safety grant, floor decide): bound args",
+  "description": "Vendor-pending: herdr-teams owns and builds this kind. Revoke a herdr-held grant (an approver grant). A safety kind, so no grant answers it and no agent holding a grant can revoke another's. It only narrows power (catalogue narrowsOnly), so its floor is decide: a fast kill from a phone, with no presence needed. Preview rows: Grant, Holder, Scope, Reason.",
+  "type": "object",
+  "required": [
+    "grant",
+    "holder"
+  ],
+  "properties": {
+    "grant": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "holder": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "scope": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "additionalProperties": false
+}

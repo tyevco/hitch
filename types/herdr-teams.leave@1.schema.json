@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitch.dev/types/herdr-teams.leave@1.schema.json",
+  "title": "herdr-teams.leave@1 (decision): bound args",
+  "description": "Vendor-pending: herdr-teams owns and builds this kind. Put a member on leave (bench) or close its space (tombstone). Preview rows: Member, Tier, Note.",
+  "type": "object",
+  "required": [
+    "member",
+    "tier",
+    "rule42"
+  ],
+  "properties": {
+    "member": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "tier": {
+      "enum": [
+        "bench",
+        "tombstone"
+      ]
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "rule42": {
+      "$ref": "hitch.defs.schema.json#/$defs/hash",
+      "description": "herdr's rule-42 request hash, taken as the bind; the herdr runner re-verifies it"
+    }
+  },
+  "additionalProperties": false
+}

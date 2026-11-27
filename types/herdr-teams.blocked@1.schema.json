@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitch.dev/types/herdr-teams.blocked@1.schema.json",
+  "title": "herdr-teams.blocked@1 (item): data",
+  "description": "Vendor-pending item kind (information, not consent). A member is blocked and waiting. Offers dismiss; answering goes through its escalation decision, never through this item.",
+  "type": "object",
+  "required": [
+    "member",
+    "reason"
+  ],
+  "properties": {
+    "member": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "team": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "since": {
+      "$ref": "hitch.defs.schema.json#/$defs/time"
+    },
+    "escalation": {
+      "type": "string",
+      "pattern": "^dec_"
+    }
+  },
+  "additionalProperties": false
+}

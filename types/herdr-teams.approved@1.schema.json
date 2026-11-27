@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hitch.dev/types/herdr-teams.approved@1.schema.json",
+  "title": "herdr-teams.approved@1 (item): data",
+  "description": "Vendor-pending item kind (information, not consent). An auto-approval herdr made under a herdr-held grant, shown so the person sees every use of delegated power. It names the grant, the decision it resolved (resolved-elsewhere) and the approver. Offers dismiss; revoking the grant is herdr-teams.revoke@1.",
+  "type": "object",
+  "required": [
+    "grant",
+    "holder",
+    "kind",
+    "at"
+  ],
+  "properties": {
+    "grant": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "holder": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "kind": {
+      "$ref": "hitch.defs.schema.json#/$defs/typeName"
+    },
+    "decision": {
+      "type": "string",
+      "pattern": "^dec_"
+    },
+    "at": {
+      "$ref": "hitch.defs.schema.json#/$defs/time"
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 300
+    }
+  },
+  "additionalProperties": false
+}
